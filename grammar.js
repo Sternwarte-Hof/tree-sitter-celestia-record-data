@@ -52,7 +52,7 @@ module.exports = grammar({
       field('ra', $.number),
       field('dec', $.number),
       field('code', $.identifier),
-      optional(field('marker', $.number)),
+      optional(field('marker', choice($.number, $.identifier))),
     )),
 
     star_name_record: $ => prec(1, seq(
@@ -66,7 +66,7 @@ module.exports = grammar({
     )),
 
     number: $ => token(seq(
-      optional('-'),
+      optional(/[+-]/),
       /\d+/,
       optional(seq('.', /\d+/)),
       optional(seq(/[eE]/, optional(/[+-]/), /\d+/))

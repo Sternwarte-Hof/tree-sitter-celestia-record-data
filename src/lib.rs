@@ -97,4 +97,39 @@ mod tests {
             "Parser should recover and yield valid record nodes"
         );
     }
+
+    #[test]
+    fn test_parse_boundaries_with_ser_xxx_cru_and_oi_markers() {
+        let mut parser = Parser::new();
+        parser
+            .set_language(&language())
+            .expect("Error loading celestia record data language");
+
+        let boundaries = "\
+15.1921301 -03.7241600 SER1 O
+18.0000000 -01.5000000 SER2 I
+12.4432970 -60.3730000 CRU O
+00.0000000 +00.0000000 XXX O
+00.0000000 +00.0000000 XXX I
+12.3456789 +45.6789012 CRU
+";
+        let tree = parser.parse(boundaries, None).unwrap();
+        let root = tree.root_node();
+        assert!(
+            !root.has_error(),
+            "Boundaries with SER1/SER2/CRU/XXX, O/I markers, and 3-column records must parse with 0 ERROR nodes: {}",
+            root.to_sexp()
+        );
+        assert_eq!(root.named_child_count(), 6);
+        for i in 0..6 {
+            let child = root.named_child(i).unwrap();
+            assert_eq!(child.kind(), "boundary_record");
+            assert!(child.child_by_field_name("code").is_some());
+            if i < 5 {
+                assert!(child.child_by_field_name("marker").is_some());
+            } else {
+                assert!(child.child_by_field_name("marker").is_none());
+            }
+        }
+    }
 }

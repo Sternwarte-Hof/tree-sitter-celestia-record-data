@@ -242,8 +242,17 @@
                 "type": "FIELD",
                 "name": "marker",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "number"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "number"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "identifier"
+                    }
+                  ]
                 }
               },
               {
@@ -312,8 +321,8 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "STRING",
-                "value": "-"
+                "type": "PATTERN",
+                "value": "[+-]"
               },
               {
                 "type": "BLANK"
